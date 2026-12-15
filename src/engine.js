@@ -106,7 +106,7 @@ function matchView(){const x=X;if(!x)return go({scr:"home"});const g=x.g,S=x.S;
   app.append($("div",{class:"seats"},x.names.map((nm,i)=>$("span",{class:"seat"+(S.win?(S.ws.includes(i)?" win":""):act.includes(i)&&!g.sim?" act":"")},nm+(g.seats?" · "+sl[i]:"")+(i===x.me?" (나)":"")))));
   let st;
   if(S.win)st="🏆 "+S.win;
-  else if(g.sim)st="모두 몰래 하나씩 고르세요. 다 내면 자동으로 공개됩니다.";
+  else if(g.sim){st="모두 몰래 하나씩 고르세요. 다 내면 자동으로 공개됩니다.";const e=g.status(S);if(e)st+=" · "+e}
   else{const a=act[0];st=(a===x.me?"내 차례":x.names[a]+" 차례")+(x.thinking?" — 생각 중…":"");const e=g.status(S);if(e)st+=" · "+e}
   app.append($("div",{class:"status",id:"st"},st));
   if(S.timer&&!S.win)app.append($("div",{class:"status",id:"tm"}));
