@@ -138,7 +138,7 @@ function normPeers(p){const arr=Array.isArray(p)?p:(p&&typeof p==="object"?Objec
   return arr.map(x=>(x&&(x.state||x.data||x.presence))||x).filter(s=>s&&typeof s==="object"&&typeof s.uid==="string")}
 const newCode=()=>{const a="ABCDEFGHJKLMNPQRSTUVWXYZ23456789";let s="";for(let i=0;i<6;i++)s+=a[rnd(a.length)];return s};
 async function getRoom(){if(ON.room!==undefined)return ON.room;
-  ON.room=null;try{ON.room=(window.claude&&window.claude.use)?await window.claude.use("room"):null}catch(e){ON.room=null}
+  ON.room=null;try{ON.room=await getRoomNS()}catch(e){ON.room=null}
   if(ON.room){try{ON.room.onPeers(p=>{ON.lobby=normPeers(p);if(V.scr==="lobby")render()})}catch(e){}lobbyPresence()}
   return ON.room}
 function lobbyPresence(){if(!ON.room)return;let lob=null;
@@ -147,7 +147,7 @@ function lobbyPresence(){if(!ON.room)return;let lob=null;
 function lobbyView(){const g=V.g;
   app.append(back(g.name,()=>go({scr:"game",g})),$("h2",{},g.name+" · 온라인 대국"));
   if(ON.room===undefined){app.append($("div",{class:"panel status"},$("span",{class:"spin"}),"온라인에 연결하는 중입니다."));if(!ON.connecting){ON.connecting=true;getRoom().then(()=>{ON.connecting=false;if(V.scr==="lobby")render()})}return}
-  if(!ON.room){app.append($("div",{class:"panel"},$("b",{},"온라인 대국을 쓸 수 없습니다"),$("p",{},"이 화면에서는 실시간 연결이 열리지 않았어요. claude.ai의 링크로 열었는지 확인해 주세요. AI 대국은 그대로 할 수 있어요.")));return}
+  if(!ON.room){app.append($("div",{class:"panel"},$("b",{},"온라인 대국을 쓸 수 없습니다"),$("p",{},"실시간 서버에 연결하지 못했어요. 인터넷 연결을 확인하고 다시 들어와 주세요. AI 대국은 그대로 할 수 있어요.")));return}
   const nameBox=$("input",{type:"text",maxlength:"20",placeholder:"예) "+MYNAME+"의 방","aria-label":"방 이름"});
   let cap=g.n[g.n.length-1];
   const capRow=g.n.length>1?$("div",{class:"row"},$("b",{},"최대 인원"),g.n.map(n=>{const b=$("button",{class:n===cap?"on":"",onclick:()=>{cap=n;capRow.querySelectorAll("button").forEach(z=>z.classList.toggle("on",z===b))}},n+"명");return b})):"";
@@ -235,4 +235,3 @@ function roomView(){const g=V.g;
   else p.append($("div",{class:"status"},$("span",{class:"spin"}),"방장이 시작하길 기다리는 중입니다."));
   app.append(p,$("details",{},$("summary",{},"규칙 보기"),rulesList(g)))}
 
-go({scr:"home"});

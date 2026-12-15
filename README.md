@@ -12,8 +12,8 @@
 
 ## 파일
 - `index.html` — 바로 열 수 있는 완성본(한 파일)
-- `src/` — 나눠 둔 원본: `head.html`(화면 꾸밈), `games.js`(14개 게임 규칙·AI 평가), `engine.js`(AI·온라인·화면), `numchal.js`(숫자 챌린지)
+- `src/` — 나눠 둔 원본: `head.html`(화면 꾸밈), `games.js`(14개 게임 규칙·AI 평가), `engine.js`(AI·온라인·화면), `numchal.js`(숫자 챌린지), `netroom.js`(실시간 방 연결)
 
-빌드: `src/head.html`, `games.js`, `engine.js`(마지막 `go({scr:"home"});` 줄은 맨 뒤로), `numchal.js` 순서로 이어 붙이고 `</script></body></html>`로 닫습니다.
+빌드: `./build.sh` (src의 파일을 이어 붙여 index.html을 만듭니다)
 
-온라인 대국은 claude.ai 아티팩트의 실시간 방(room) 기능을 쓰므로 claude.ai 링크에서만 됩니다. 파일을 직접 열면 AI 대국과 규칙만 쓸 수 있습니다.
+온라인 대국은 claude.ai 링크에서는 claude의 실시간 방(room)을, 깃허브 페이지 등 그 밖의 주소에서는 공개 MQTT 서버(EMQX·HiveMQ·Mosquitto 공개 브로커)를 씁니다. 공개 서버라 주고받는 대국 내용은 누구나 볼 수 있으니 개인 정보는 이름에 넣지 마세요. claude.ai 링크와 깃허브 주소의 사람끼리는 서로 만나지 않습니다.

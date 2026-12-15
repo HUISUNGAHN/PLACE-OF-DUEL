@@ -410,7 +410,7 @@ function push() { try { ON.g.presence(JSON.parse(JSON.stringify(ON.st))); } catc
 async function onlineJoin(code) {
   ON.status = 'connecting'; ON.code = code; render();
   let room = null;
-  try { room = window.claude && window.claude.use ? await window.claude.use('room') : null; } catch (e) {}
+  try { room = await getRoomNS(); } catch (e) {}
   let g = null;
   try { g = room && room.join ? await room.join('numchal-' + code) : null; } catch (e) {}
   if (!g) { ON.status = 'unavailable'; render(); return; }
@@ -490,7 +490,7 @@ function onlineStart() {
 function newCode() { const a = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; let s = ''; for (let i = 0; i < 4; i++) s += a[Math.floor(Math.random() * a.length)]; return s; }
 function onlineHTML() {
   if (ON.status === 'connecting') return '<section class="panel gate"><p class="mute" style="margin:0"><span class="spin" aria-hidden="true"></span>방에 연결하는 중입니다.</p></section>';
-  if (ON.status === 'unavailable') return '<section class="panel stack"><h2>온라인 배틀을 쓸 수 없습니다</h2><p class="mute" style="margin:0">이 화면에서는 실시간 연결이 열리지 않았습니다. 공유받은 링크로 claude.ai에서 열었는지 확인하고 다시 시도해 주세요. AI 대국은 그대로 쓸 수 있습니다.</p><div class="row"><button type="button" class="btn accent" data-act="onl-reset">다시 시도</button><button type="button" class="btn ghost" data-act="tab" data-t="hub">허브로</button></div></section>';
+  if (ON.status === 'unavailable') return '<section class="panel stack"><h2>온라인 배틀을 쓸 수 없습니다</h2><p class="mute" style="margin:0">실시간 서버에 연결하지 못했습니다. 인터넷 연결을 확인하고 다시 시도해 주세요. AI 대국은 그대로 쓸 수 있습니다.</p><div class="row"><button type="button" class="btn accent" data-act="onl-reset">다시 시도</button><button type="button" class="btn ghost" data-act="tab" data-t="hub">허브로</button></div></section>';
   if (ON.status !== 'joined') {
     return '<section class="panel stack"><div><h2>온라인 배틀</h2><p class="mute small" style="margin:0">2~4명이 같은 페이지를 열고 같은 방 코드로 모입니다. 두 명 이상이 들어오면 방장이 시작할 수 있고, 각자 자기 화면에서 동시에 고릅니다. 모두 내야 공개됩니다.</p></div>'+
     '<label class="row small" style="flex-wrap:nowrap"><span style="width:4.5em" class="mute">내 이름</span><input type="text" id="myname" data-myname="1" maxlength="12" value="'+esc(S.myName)+'"></label>'+
