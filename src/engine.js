@@ -58,7 +58,7 @@ function homeView(){
   app.append($("h1",{},"전쟁의 자리"),$("div",{class:"home"},cells))}
 function gameView(){const g=V.g;
   const tile=(mk,nm,mt,f)=>$("button",{onclick:f},$("span",{class:"mk"},mk),$("span",{class:"nm"},nm),$("span",{class:"mt"},mt));
-  app.append(back("홈",()=>go({scr:"home"})),$("h2",{},g.name),$("div",{class:"status mute"},g.tag),
+  app.append(back("홈",()=>go({scr:"home"})),$("h2",{},g.name),
     $("div",{class:"tiles3"},tile("AI","AI 대국","1~7단계",()=>go({scr:"aisetup",g,n:g.n[0],seat:0,lv:3,opt:false})),
       tile(g.n.length>1?g.n[0]+"~"+g.n[g.n.length-1]:"2","온라인 대국","방 목록 · 방 만들기",()=>go({scr:"lobby",g})),
       tile("?","규칙","공책 규칙 보기",()=>go({scr:"rules",g}))))}

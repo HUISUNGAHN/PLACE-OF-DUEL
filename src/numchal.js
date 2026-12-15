@@ -189,8 +189,7 @@ function hubHTML() {
 /* ---------- 설정 ---------- */
 function setupHTML() {
   const ai = S.mode === 'ai';
-  let h = '<section class="panel stack"><div><h2>'+(ai?'AI 대국':'함께하기')+'</h2><p class="mute small" style="margin:0">'+
-    (ai?'각자 1~30을 한 번씩만 낼 수 있습니다. 같은 수는 먼저 낸 쪽이 이기고, 선공은 라운드마다 바뀝니다.':'한 화면을 돌려 가며 플레이합니다. 각자 1~30을 한 번씩만 낼 수 있고, 같은 수는 먼저 낸 사람이 이깁니다.')+'</p></div>';
+  let h = '<section class="panel stack"><div><h2>'+(ai?'AI 대국':'함께하기')+'</h2></div>';
   if (ai) {
     h += '<label class="row small" style="flex-wrap:nowrap"><span style="width:4.5em" class="mute">내 이름</span><input type="text" id="myname" data-myname="1" maxlength="12" value="'+esc(S.myName)+'"></label>';
     h += '<div><b class="small">AI 난이도</b><div class="lv" style="margin-top:6px" role="group" aria-label="AI 난이도">';
