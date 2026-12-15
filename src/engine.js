@@ -48,13 +48,13 @@ const saveName=v=>{MYNAME=(v||"").trim().slice(0,12)||"나";try{localStorage.set
 function stopMatch(){clearTimeout(aiT);clearInterval(tick);X=null}
 function go(v){if(ON.gr&&v.scr!=="room"&&v.scr!=="match")leaveGameRoom();if(v.scr!=="match"&&v.scr!=="room")stopMatch();V=v;render();scrollTo(0,0)}
 function render(){app.textContent="";
-  ({home:homeView,game:gameView,aisetup:aiSetupView,rules:rulesView,lobby:lobbyView,room:roomView,match:matchView})[V.scr]()}
+  ({home:homeView,game:gameView,aisetup:aiSetupView,rules:rulesView,lobby:lobbyView,room:roomView,match:matchView,numchal:numchalView})[V.scr]()}
 const back=(label,f)=>$("button",{onclick:f},"← "+label);
 const nameInput=()=>{const i=$("input",{type:"text",maxlength:"12",value:MYNAME,"aria-label":"내 이름"});i.oninput=()=>saveName(i.value);return $("label",{class:"row"},$("b",{},"내 이름"),i)};
 
 function homeView(){
   const cells=GAMES.map(g=>$("button",{"data-g":g.id,onclick:()=>go({scr:"game",g})},g.name));
-  while(cells.length<15)cells.push($("div",{class:"blank"}));
+  cells.push($("button",{"data-g":"numchal",class:"nc",onclick:()=>go({scr:"numchal"})},"숫자 챌린지"));
   app.append($("h1",{},"전쟁의 자리"),$("div",{class:"home"},cells))}
 function gameView(){const g=V.g;
   const tile=(mk,nm,mt,f)=>$("button",{onclick:f},$("span",{class:"mk"},mk),$("span",{class:"nm"},nm),$("span",{class:"mt"},mt));

@@ -6,12 +6,14 @@
 - **온라인 대국**: 방 이름을 정해 방을 만들고, 방 목록에서 들어갑니다. 시작은 방을 만든 사람만 할 수 있습니다.
 - **규칙**: 공책 규칙과, 공책에 없거나 애매해서 정한 것
 
+홈의 마지막 칸에는 **숫자 챌린지**도 들어 있습니다.
+
 게임: 멸망의 전쟁, 장애물 전쟁, 이동과 벽, 나누기와 먹기, 식민지, 더블 경주, 사냥, 돌리기, 폭팔, 불리한 승리, 뛰어넘기, 카드 전쟁, 졸 전쟁, 커리어
 
 ## 파일
 - `index.html` — 바로 열 수 있는 완성본(한 파일)
-- `src/` — 나눠 둔 원본: `head.html`(화면 꾸밈), `games.js`(14개 게임 규칙·AI 평가), `engine.js`(AI·온라인·화면)
+- `src/` — 나눠 둔 원본: `head.html`(화면 꾸밈), `games.js`(14개 게임 규칙·AI 평가), `engine.js`(AI·온라인·화면), `numchal.js`(숫자 챌린지)
 
-빌드: `cat src/head.html src/games.js src/engine.js > index.html` 뒤에 `</script></body></html>`를 붙입니다.
+빌드: `src/head.html`, `games.js`, `engine.js`(마지막 `go({scr:"home"});` 줄은 맨 뒤로), `numchal.js` 순서로 이어 붙이고 `</script></body></html>`로 닫습니다.
 
 온라인 대국은 claude.ai 아티팩트의 실시간 방(room) 기능을 쓰므로 claude.ai 링크에서만 됩니다. 파일을 직접 열면 AI 대국과 규칙만 쓸 수 있습니다.
