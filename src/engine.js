@@ -53,8 +53,9 @@ const back=(label,f)=>$("button",{onclick:f},"← "+label);
 const nameInput=()=>{const i=$("input",{type:"text",maxlength:"12",value:MYNAME,"aria-label":"내 이름"});i.oninput=()=>saveName(i.value);return $("label",{class:"row"},$("b",{},"내 이름"),i)};
 
 function homeView(){
-  const cells=GAMES.map(g=>$("button",{"data-g":g.id,onclick:()=>go({scr:"game",g})},g.name));
-  cells.push($("button",{"data-g":"numchal",class:"nc",onclick:()=>go({scr:"numchal"})},"숫자 챌린지"));
+  const IC={doom:"💥",block:"🧱",wall:"🚧",split:"🍪",colony:"🚩",race:"🏁",hunt:"🐯",flip:"🔄",boom:"💣",minor:"🎨",jump:"👑",card:"🃏",pawn:"♟️",career:"♚"};
+  const cells=GAMES.map(g=>$("button",{"data-g":g.id,onclick:()=>go({scr:"game",g})},$("span",{class:"ic","aria-hidden":"true"},IC[g.id]||""),$("span",{},g.name)));
+  cells.push($("button",{"data-g":"numchal",class:"nc",onclick:()=>go({scr:"numchal"})},$("span",{class:"ic","aria-hidden":"true"},"🔢"),$("span",{},"숫자 챌린지")));
   app.append($("h1",{},"전쟁의 자리"),$("div",{class:"home"},cells))}
 function gameView(){const g=V.g;
   const tile=(mk,nm,mt,f)=>$("button",{onclick:f},$("span",{class:"mk"},mk),$("span",{class:"nm"},nm),$("span",{class:"mt"},mt));
@@ -110,7 +111,9 @@ function matchView(){const x=X;if(!x)return go({scr:"home"});const g=x.g,S=x.S;
   if(S.win)st="🏆 "+S.win;
   else if(g.sim){st="모두 몰래 하나씩 고르세요. 다 내면 자동으로 공개됩니다.";const e=g.status(S);if(e)st+=" · "+e}
   else{const a=act[0];st=(a===x.me?"내 차례":x.names[a]+" 차례")+(x.thinking?" — 생각 중…":"");const e=g.status(S);if(e)st+=" · "+e}
-  app.append($("div",{class:"status",id:"st"},st));
+  app.append($("div",{class:"status"+(S.win?" winst":""),id:"st"},st));
+  if(S.win&&!x.confetti){x.confetti=true;const cf=$("div",{class:"confetti","aria-hidden":"true"});const cl=["#e0a526","#c5362f","#2b62c9","#238a47","#fb8c00","#7b1fa2"];
+    for(let i=0;i<36;i++)cf.append($("i",{style:`left:${Math.random()*100}%;background:${cl[i%6]};animation-delay:${Math.random()*.8}s`}));document.body.append(cf);setTimeout(()=>cf.remove(),3800)}
   if(S.timer&&!S.win)app.append($("div",{class:"status",id:"tm"}));
   const root=$("div");app.append(root);g.draw(x,root);
   if(g.sim&&!S.win)app.append(simArea(x));
