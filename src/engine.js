@@ -6,7 +6,7 @@ const LVDESC=["아무 수나 둡니다.","이길 수가 보이면 둡니다.","�
 const actorsOf=(g,S)=>g.sim?[...Array(S.n).keys()]:g.actors?g.actors(S):[S.turn];
 const simMoves=(g,S,p)=>g.opts(S,p).map(o=>o[1]);
 const movesOf=(g,S,p)=>g.sim?simMoves(g,S,p):g.moves(S,p);
-const clone=S=>structuredClone(S);
+const clone=S=>typeof structuredClone==="function"?structuredClone(S):JSON.parse(JSON.stringify(S));
 function makeState(g,n,opt,seed,names){const R0={seed:seed|0};const S=g.init(n,opt,R0);S.seed=R0.seed;S.n=n;S.nm=names;S.lm=null;S.win=null;S.ws=null;return S}
 function applyMove(g,S,m,p){g.apply(S,m,p);S.lm=m.t||m.at||null;
   if(!S.win&&!g.sim){const a=actorsOf(g,S)[0];if(!g.moves(S,a).length){S.ws=[];S.win="무승부 (둘 수 있는 곳이 없음)"}}}
@@ -55,16 +55,16 @@ const nameInput=()=>{const i=$("input",{type:"text",maxlength:"12",value:MYNAME,
 function homeView(){
   const cells=GAMES.map(g=>$("button",{"data-g":g.id,onclick:()=>go({scr:"game",g})},g.name));
   cells.push($("button",{"data-g":"numchal",class:"nc",onclick:()=>go({scr:"numchal"})},"숫자 챌린지"));
-  app.append($("h1",{},"전쟁의 자리"),$("div",{class:"home"},cells))}
+  app.append($("h1",{},"전쟁의 자리"),$("div",{class:"home"},cells),$("div",{class:"row",style:"margin-top:18px"},$("button",{onclick:showQR},"▦ QR코드")))}
 function gameView(){const g=V.g;
   const tile=(mk,nm,mt,f)=>$("button",{onclick:f},$("span",{class:"mk"},mk),$("span",{class:"nm"},nm),$("span",{class:"mt"},mt));
   app.append(back("홈",()=>go({scr:"home"})),$("h2",{},g.name),
     $("div",{class:"tiles5"},tile("AI","AI 대국","1~7단계",()=>go({scr:"aisetup",g,n:g.n[0],seat:0,lv:3,opt:false})),
       tile(g.n.length>1?g.n[0]+"~"+g.n[g.n.length-1]:"2","온라인 대국","방 목록",()=>go({scr:"lobby",g})),
-      tile("?","규칙","공책 규칙",()=>go({scr:"rules",g})),
+      tile("?","규칙","기본 규칙",()=>go({scr:"rules",g})),
       tile("9","레슨",(LPD[g.id]||[]).length+" / 9 완료",()=>go({scr:"lessons",g})),
-      tile(String(skOf(g.id).r),"실력 측정","10단계 중 "+skOf(g.id).r,()=>go({scr:"skill",g}))))}
-const rulesList=g=>[$("h3",{},"규칙"),$("ul",{},g.rules.map(t=>$("li",{},t))),$("h3",{},"공책에 없거나 애매해서 정한 것"),$("ul",{class:"guess"},g.guess.map(t=>$("li",{},t)))];
+      tile(String(skOf(g.id).r),"실력 측정","100단계 중 "+skOf(g.id).r,()=>go({scr:"skill",g}))))}
+const rulesList=g=>[$("h3",{},"규칙"),$("ul",{},g.rules.concat(g.guess).map(t=>$("li",{},t)))];
 function rulesView(){const g=V.g;app.append(back(g.name,()=>go({scr:"game",g})),$("h2",{},g.name+" 규칙"),$("div",{class:"panel"},rulesList(g)))}
 const seatNames=(g,n)=>g.seats?g.seats(n):Array.from({length:n},(_,i)=>(i+1)+"번 자리");
 function aiSetupView(){const v=V,g=v.g;
@@ -115,7 +115,7 @@ function matchView(){const x=X;if(!x)return go({scr:"home"});const g=x.g,S=x.S;
   const root=$("div");app.append(root);g.draw(x,root);
   if(g.sim&&!S.win)app.append(simArea(x));
   if(S.win){const r=$("div",{class:"row"});skillResult(x);
-    if(x.rank){app.append($("div",{class:"status skres"},x.rankMsg||""));r.append($("button",{class:"go",onclick:()=>{const s=skOf(g.id);startAI(g,x.n,g.sim?0:rnd(x.n),SK_AI[s.r-1],false,true)}},"다음 측정 대국"),$("button",{onclick:()=>go({scr:"skill",g})},"실력 보기"))}
+    if(x.rank){app.append($("div",{class:"status skres"},x.rankMsg||""));r.append($("button",{class:"go",onclick:()=>{const s=skOf(g.id);startAI(g,x.n,g.sim?0:rnd(x.n),skAI(s.r),false,true)}},"다음 측정 대국"),$("button",{onclick:()=>go({scr:"skill",g})},"실력 보기"))}
     else if(x.mode==="ai")r.append($("button",{class:"go",onclick:()=>startAI(g,x.n,x.me,x.lv,x.opt)},"다시 하기"),$("button",{onclick:()=>go({scr:"aisetup",g,n:x.n,seat:x.me,lv:x.lv,opt:x.opt})},"설정 바꾸기"));
     else if(ON.creator)r.append($("button",{class:"go",onclick:onlineStart},"같은 방에서 다시"));else r.append($("span",{class:"small mute"},"방장이 다시 시작하길 기다리는 중입니다."));
     app.append(r)}

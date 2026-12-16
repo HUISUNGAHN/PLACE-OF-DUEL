@@ -161,19 +161,20 @@ function lessonsView(){const g=V.g,L=LESSONS[g.id]||[];
     $("div",{class:"row"},ans!==c?$("button",{onclick:()=>{V.ans=null;render()}},"다시 풀기"):"",V.i+1<L.length?$("button",{class:"go",onclick:()=>go({scr:"lessons",g,i:V.i+1,ans:null})},"다음 레슨"):$("button",{class:"go",onclick:()=>go({scr:"lessons",g})},"레슨 목록")))}
   app.append(back("레슨 목록",()=>go({scr:"lessons",g})),$("h2",{},g.name+" 레슨"),p)}
 
-/* ================= 실력 측정 (10단계) =================
-   측정 대국에서 이기면 1단계 오르고, 지면 1단계 내려간다. 상대 AI는 지금 단계에 맞춰진다. */
-const SK_AI=[0,1,1,2,3,3,4,5,5,6];
-const skOf=gid=>SKD[gid]||{r:1,g:0,w:0,l:0,best:1};
+/* ================= 실력 측정 (100단계) =================
+   측정 대국에서 이기면 5단계 오르고, 지면 5단계 내려간다. 상대 AI(1~7단계)는 지금 단계에 맞춰진다. */
+const SK_MAX=100,SK_STEP=5;
+const skAI=r=>Math.min(6,Math.floor((r-1)*7/SK_MAX));
+const skOf=gid=>{const s=SKD[gid];if(!s)return{r:1,g:0,w:0,l:0,best:1,v:100};if(s.v!==100){s.r=(s.r-1)*11+1;s.best=((s.best||1)-1)*11+1;s.v=100}return s};
 function skillView(){const g=V.g,s=skOf(g.id),n=g.n[0];
-  const bar=$("div",{class:"skbar"},Array.from({length:10},(_,i)=>$("span",{class:i<s.r?"on":""},i+1)));
+  const bar=$("div",{class:"skbar"},Array.from({length:10},(_,i)=>$("span",{class:s.r>i*10?"on":""},(i*10+1)+"~")),$("i",{style:"width:"+s.r+"%"}));
   const p=$("div",{class:"panel"},$("div",{class:"status"},"지금 실력"),$("div",{class:"skbig"},s.r+"단계"),bar,
     $("div",{class:"status small"},"측정 대국 "+s.g+"판 · "+s.w+"승 "+s.l+"패 · 최고 "+s.best+"단계"),
-    $("p",{class:"small"},"측정 대국에서 이기면 1단계 오르고, 지면 1단계 내려가요. 비기면 그대로예요. 상대는 지금 단계에 맞춘 AI "+(SK_AI[s.r-1]+1)+"단계예요"+(n>2?" ("+n+"명 대국, AI "+(n-1)+"명)":"")+"."),
-    $("div",{class:"row"},$("button",{class:"go",onclick:()=>startAI(g,n,g.sim?0:rnd(n),SK_AI[s.r-1],false,true)},"측정 대국 시작")),
+    $("p",{class:"small"},"실력은 1~100단계예요. 측정 대국에서 이기면 "+SK_STEP+"단계 오르고, 지면 "+SK_STEP+"단계 내려가요. 비기면 그대로예요. 상대는 지금 단계에 맞춘 AI "+(skAI(s.r)+1)+"단계예요"+(n>2?" ("+n+"명 대국, AI "+(n-1)+"명)":"")+"."),
+    $("div",{class:"row"},$("button",{class:"go",onclick:()=>startAI(g,n,g.sim?0:rnd(n),skAI(s.r),false,true)},"측정 대국 시작")),
     s.g?$("div",{class:"row"},$("button",{onclick:()=>ask("실력 기록을 처음으로 돌릴까요?",[["돌리기",()=>{delete SKD[g.id];lsSet(SK_KEY,SKD);render()}],["취소"]])},"기록 지우기")):"");
   app.append(back(g.name,()=>go({scr:"game",g})),$("h2",{},g.name+" 실력 측정"),p)}
 function skillResult(x){if(!x.rank||x.rated||!x.S.win)return;x.rated=true;const g=x.g,s={...skOf(g.id)},before=s.r;
   const ws=x.S.ws||[],win=ws.length===1&&ws[0]===x.me,lose=ws.length>0&&!ws.includes(x.me);
-  s.g++;if(win){s.w++;s.r=Math.min(10,s.r+1)}else if(lose){s.l++;s.r=Math.max(1,s.r-1)}
+  s.g++;if(win){s.w++;s.r=Math.min(SK_MAX,s.r+SK_STEP)}else if(lose){s.l++;s.r=Math.max(1,s.r-SK_STEP)}
   s.best=Math.max(s.best||1,s.r);SKD[g.id]=s;lsSet(SK_KEY,SKD);x.rankMsg="실력 "+before+"단계 → "+s.r+"단계"+(win?" (승리)":lose?" (패배)":" (무승부)")}

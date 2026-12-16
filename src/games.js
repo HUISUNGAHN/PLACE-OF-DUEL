@@ -50,7 +50,7 @@ const G=o=>GAMES.push(o);
 /* 1 멸망의 전쟁 */
 G({id:"doom",name:"멸망의 전쟁",n:[2],seats:()=>["백","흑"],
 rules:["10×10 보드, 흑/백, 말 30개.","팔방으로 먹을 수 있고, 먹으면 둘 다 죽는다. 터진 곳 주변 팔방 2칸도 다 죽는다.","마지막까지 살아남은 쪽이 승리. 단, 남은 기물이 모두 5개 이하면 적은 쪽이 승리."],
-guess:["말 30개는 흑 15 · 백 15로 나눴습니다.","이동은 팔방 1칸, 상대 말 위로 가면 먹습니다.","'주변 2칸'은 터진 칸을 중심으로 5×5 범위입니다."],
+guess:["말 30개는 흑 15개, 백 15개입니다.","이동은 팔방 1칸, 상대 말 위로 가면 먹습니다.","'주변 2칸'은 터진 칸을 중심으로 5×5 범위입니다."],
 init(){const b=empty(10);for(let c=0;c<10;c++){b[0][c]={o:1};b[9][c]={o:0};if(c%2===0){b[1][c]={o:1};b[8][9-c]={o:0}}}return{b,turn:0}},
 moves:(S,p)=>stepMoves(S,p,(r,c,i,j)=>S.b[i][j]?.o!==p),
 apply(S,m){const[r,c]=m.t,mv=S.b[m.f[0]][m.f[1]];S.b[m.f[0]][m.f[1]]=null;
@@ -131,7 +131,7 @@ status:()=>""});
 /* 4 나누기와 먹기 */
 G({id:"split",name:"나누기와 먹기",n:[2,3,4],sim:true,
 rules:["'나누기' 또는 '먹기'를 낸다.","2명: 나누기+나누기 → 1개씩, 나누기+먹기 → 먹기가 2개, 먹기+먹기 → 둘 다 못 가진다.","토큰은 총 30개, 많은 사람이 이긴다.","보너스 룰(3·4명): 다수가 지고 소수가 이긴다. ↳ 2명이면 1개씩."],
-guess:["3·4명에서 소수가 1명이면 2개를 받습니다.","'2명이면 1개씩'은 2:2일 때 모두 1개씩으로 했습니다. 전원이 같으면 아무도 못 받습니다.","각자 몰래 고르고, 모두 고르면 자동으로 공개됩니다."],
+guess:["3·4명에서 소수가 1명이면 2개를 받습니다.","2:2로 나뉘면 모두 1개씩 받습니다. 전원이 같으면 아무도 못 받습니다.","각자 몰래 고르고, 모두 고르면 자동으로 공개됩니다."],
 init:n=>({pool:30,sc:Array(n).fill(0),log:""}),
 opts:()=>[["나누기",0],["먹기",1]],
 resolve(S,p){const nm=i=>S.nm[i],give=(i,k)=>{const t=Math.min(k,S.pool);S.sc[i]+=t;S.pool-=t};
@@ -186,7 +186,7 @@ draw(x,root){const S=x.S,p=S.order[S.i];
     if(!m){if(v.o!==p)ask("이 토큰은 뺄 수 없어요. 남의 땅에서 내 토큰에 붙은 것만, 완성된 식민지가 아닌 것만 뺄 수 있어요.",[["확인"]]);return}
     ask("이 "+LN[v.o]+" 토큰을 뺄까요?",[["빼기",()=>x.play(m)],["취소"]])};
   const wrap=$("div",{class:"lands"});
-  const flagged=(l,g)=>{g.append($("div",{style:"position:absolute;left:50%;top:50%;width:3px;height:30%;margin-top:-30%;background:#111;pointer-events:none"},$("div",{style:`position:absolute;left:3px;top:0;width:26px;height:17px;background:${LC[l]};clip-path:polygon(0 0,100% 50%,0 100%)`})));return g};
+  const flagged=(l,g)=>{g.append($("div",{style:"position:absolute;left:50%;top:50%;width:3px;height:30%;margin-top:-30%;background:#111;pointer-events:none"},$("div",{style:`position:absolute;left:3px;top:0;width:26px;height:17px;background:${LC[l]};-webkit-clip-path:polygon(0 0,100% 50%,0 100%);clip-path:polygon(0 0,100% 50%,0 100%)`})));return g};
   for(const l of[0,1,2,3].map(pos=>POS.indexOf(pos))){if(l>=S.n){wrap.append($("div"));continue}
     wrap.append($("div",{},$("div",{style:`text-align:center;font-weight:700;color:${l===3?"#8a6d00":LC[l]}`},LN[l]+" 본토"),
       flagged(l,grid(4,4,(r,c)=>{const v=S.lands[l][r][c],ln=LINKS[S.n].findIndex(([A,a,B,z])=>A===l&&a+""===[r,c]+""||B===l&&z+""===[r,c]+"");
@@ -431,7 +431,7 @@ function careerFinish(S){const p=S.turn,e=p^1,ct=q=>cnt(S.b,q);
   else if(c&&!moves)WIN(S,[p],BWN,"체크메이트");else if(ct(0)===1||ct(1)===1)mat("킹만 남음");else if(!moves)mat("움직일 수 없음");else S.turn=e}
 G({id:"career",name:"커리어",n:[2],seats:()=>["백","흑"],K:5,R:24,opts:["2분 타이머 켜기"],
 rules:["지도자 1, 부관 1, 신하 2, 장관 2, 공작 2, 기사 2, 병사 10.","지도자: 팔방 1칸. 포위(공격) 때만 사방 2칸 가능.","부관: 팔방 무제한 + 한 칸 사방과 한 칸 대각선.","장관: 사방 무제한 + 대각선 1칸. 공작: 대각선 무제한 + 사방 1칸.","신하: 전방 3칸, 직진은 최대 2칸.","기사: 한 칸 사방 + 한 칸 대각선, 한 칸 사방 + 두 칸 대각선.","병: 대각선 전진. 잡을 때는 전방 3칸. 끝에 닿거나 말 3개를 잡으면 부관·장관·공작으로 승급.","체크는 체스와 같다: 지도자가 공격받으면 피하거나, 막거나, 공격한 말을 잡아야 한다. 체크메이트면 승리.","병 3개 승급 또는 체크메이트로 승리.","수정 규칙: 승부차기는 없고, 승부차기 상황(움직일 수 없음, 킹만 남음)이면 말이 많은 쪽 승리. 2분 이상 안 두면 패배."],
-guess:["처음 배치: 장관·공작·기사·신하·지도자·부관·신하·기사·공작·장관, 그 앞에 병 10개.","기사는 다른 말을 뛰어넘습니다. 둘 수는 없는데 체크가 아니면 말이 많은 쪽이 승리합니다.","'수정 규칙'에 따라 6×8 승부차기 판은 넣지 않았습니다.","2분 타이머는 사람 차례에만 흐릅니다."],
+guess:["처음 배치: 장관·공작·기사·신하·지도자·부관·신하·기사·공작·장관, 그 앞에 병 10개.","기사는 다른 말을 뛰어넘습니다. 둘 수는 없는데 체크가 아니면 말이 많은 쪽이 승리합니다.","승부차기 판(6×8)은 쓰지 않습니다.","2분 타이머는 사람 차례에만 흐릅니다."],
 init(n,o){const b=empty(10);["R","B","N","S","K","Q","S","N","B","R"].forEach((t,c)=>{b[0][c]={t,o:1};b[9][c]={t,o:0}});for(let c=0;c<10;c++){b[1][c]={t:"P",o:1,k:0};b[8][c]={t:"P",o:0,k:0}}return{b,turn:0,promo:[0,0],timer:!!o}},
 moves(S,p){const o=[];for(const[r,c,v]of all(S.b)){if(v.o!==p)continue;for(const[i,j]of legal(S.b,r,c)){const t=S.b[i][j];
   if(v.t==="P"&&t?.t!=="K"&&(i===(v.o?9:0)||(t&&v.k+1>=3)))for(const up of["Q","R","B"])o.push({f:[r,c],t:[i,j],up});else o.push({f:[r,c],t:[i,j]})}}return o},
