@@ -48,7 +48,7 @@ const saveName=v=>{MYNAME=(v||"").trim().slice(0,12)||"나";try{localStorage.set
 function stopMatch(){clearTimeout(aiT);clearInterval(tick);X=null}
 function go(v){if(ON.gr&&v.scr!=="room"&&v.scr!=="match")leaveGameRoom();if(v.scr!=="match"&&v.scr!=="room")stopMatch();V=v;render();scrollTo(0,0)}
 function render(){app.textContent="";
-  ({home:homeView,game:gameView,aisetup:aiSetupView,rules:rulesView,lobby:lobbyView,room:roomView,match:matchView,numchal:numchalView})[V.scr]()}
+  ({home:homeView,game:gameView,aisetup:aiSetupView,rules:rulesView,lobby:lobbyView,room:roomView,match:matchView,numchal:numchalView,lessons:lessonsView,skill:skillView})[V.scr]()}
 const back=(label,f)=>$("button",{onclick:f},"← "+label);
 const nameInput=()=>{const i=$("input",{type:"text",maxlength:"12",value:MYNAME,"aria-label":"내 이름"});i.oninput=()=>saveName(i.value);return $("label",{class:"row"},$("b",{},"내 이름"),i)};
 
@@ -59,9 +59,11 @@ function homeView(){
 function gameView(){const g=V.g;
   const tile=(mk,nm,mt,f)=>$("button",{onclick:f},$("span",{class:"mk"},mk),$("span",{class:"nm"},nm),$("span",{class:"mt"},mt));
   app.append(back("홈",()=>go({scr:"home"})),$("h2",{},g.name),
-    $("div",{class:"tiles3"},tile("AI","AI 대국","1~7단계",()=>go({scr:"aisetup",g,n:g.n[0],seat:0,lv:3,opt:false})),
-      tile(g.n.length>1?g.n[0]+"~"+g.n[g.n.length-1]:"2","온라인 대국","방 목록 · 방 만들기",()=>go({scr:"lobby",g})),
-      tile("?","규칙","공책 규칙 보기",()=>go({scr:"rules",g}))))}
+    $("div",{class:"tiles5"},tile("AI","AI 대국","1~7단계",()=>go({scr:"aisetup",g,n:g.n[0],seat:0,lv:3,opt:false})),
+      tile(g.n.length>1?g.n[0]+"~"+g.n[g.n.length-1]:"2","온라인 대국","방 목록",()=>go({scr:"lobby",g})),
+      tile("?","규칙","공책 규칙",()=>go({scr:"rules",g})),
+      tile("9","레슨",(LPD[g.id]||[]).length+" / 9 완료",()=>go({scr:"lessons",g})),
+      tile(String(skOf(g.id).r),"실력 측정","10단계 중 "+skOf(g.id).r,()=>go({scr:"skill",g}))))}
 const rulesList=g=>[$("h3",{},"규칙"),$("ul",{},g.rules.map(t=>$("li",{},t))),$("h3",{},"공책에 없거나 애매해서 정한 것"),$("ul",{class:"guess"},g.guess.map(t=>$("li",{},t)))];
 function rulesView(){const g=V.g;app.append(back(g.name,()=>go({scr:"game",g})),$("h2",{},g.name+" 규칙"),$("div",{class:"panel"},rulesList(g)))}
 const seatNames=(g,n)=>g.seats?g.seats(n):Array.from({length:n},(_,i)=>(i+1)+"번 자리");
@@ -76,9 +78,9 @@ function aiSetupView(){const v=V,g=v.g;
   app.append(back(g.name,()=>go({scr:"game",g})),$("h2",{},g.name+" · AI 대국"),p,$("details",{},$("summary",{},"규칙 보기"),rulesList(g)))}
 
 /* ---------- 대국 ---------- */
-function startAI(g,n,seat,lv,opt){stopMatch();
+function startAI(g,n,seat,lv,opt,rank){stopMatch();
   const names=Array.from({length:n},(_,i)=>i===seat?MYNAME:(n>2?"AI "+(i<seat?i+1:i):"AI")+" · "+(lv+1)+"단계");
-  X={g,mode:"ai",n,lv,opt,me:seat,names,S:makeState(g,n,opt,(Math.random()*2**31)|0,names),ui:{},ver:0,mv:-1,moves:[]};
+  X={g,mode:"ai",n,lv,opt,me:seat,names,S:makeState(g,n,opt,(Math.random()*2**31)|0,names),ui:{},ver:0,mv:-1,moves:[],rank:!!rank};
   V={scr:"match"};resetTimer();render();scrollTo(0,0);aiStep()}
 function resetTimer(){if(X)X.deadline=Date.now()+120000}
 function aiStep(){clearTimeout(aiT);if(!X||X.mode!=="ai")return;const{g,S}=X;if(S.win||g.sim)return;
@@ -97,10 +99,10 @@ function matchView(){const x=X;if(!x)return go({scr:"home"});const g=x.g,S=x.S;
   x.mine=!S.win&&x.me>=0&&!x.thinking&&(g.sim?(x.mode==="ai"||onCanPick()):act[0]===x.me);
   if(x.mine&&!g.sim){if(x.mv!==x.ver){x.moves=g.moves(S,x.me);x.mv=x.ver}}else{x.moves=[];x.mv=-1}
   x.play=play;x.redraw=render;
-  const leave=()=>{const f=()=>{if(x.mode==="online")go({scr:"lobby",g});else go({scr:"game",g})};if(!S.win&&x.me>=0)ask("진행 중인 대국을 그만둘까요?",[["그만두기",f],["계속하기"]]);else f()};
+  const leave=()=>{const f=()=>{if(x.mode==="online")go({scr:"lobby",g});else if(x.rank)go({scr:"skill",g});else go({scr:"game",g})};if(!S.win&&x.me>=0)ask("진행 중인 대국을 그만둘까요?",[["그만두기",f],["계속하기"]]);else f()};
   const top=$("div",{class:"row",style:"justify-content:space-between"},back(x.mode==="online"?"방 나가기":"그만두기",leave),
-    x.mode==="ai"?$("button",{onclick:()=>ask("새로 시작할까요?",[["새 대국",()=>startAI(g,x.n,x.me,x.lv,x.opt)],["취소"]])},"다시"):$("span",{class:"small mute"},"방 "+(ON.info?ON.info.name:"")));
-  app.append(top,$("h2",{},g.name+(x.mode==="ai"?" · AI "+(x.lv+1)+"단계":" · 온라인")));
+    x.mode==="ai"&&!x.rank?$("button",{onclick:()=>ask("새로 시작할까요?",[["새 대국",()=>startAI(g,x.n,x.me,x.lv,x.opt)],["취소"]])},"다시"):x.rank?$("span",{class:"small mute"},"실력 측정 대국"):$("span",{class:"small mute"},"방 "+(ON.info?ON.info.name:"")));
+  app.append(top,$("h2",{},g.name+(x.rank?" · 실력 측정":x.mode==="ai"?" · AI "+(x.lv+1)+"단계":" · 온라인")));
   if(x.mode==="online")onlineBars();
   const sl=seatNames(g,S.n);
   app.append($("div",{class:"seats"},x.names.map((nm,i)=>$("span",{class:"seat"+(S.win?(S.ws.includes(i)?" win":""):act.includes(i)&&!g.sim?" act":"")},nm+(g.seats?" · "+sl[i]:"")+(i===x.me?" (나)":"")))));
@@ -112,8 +114,9 @@ function matchView(){const x=X;if(!x)return go({scr:"home"});const g=x.g,S=x.S;
   if(S.timer&&!S.win)app.append($("div",{class:"status",id:"tm"}));
   const root=$("div");app.append(root);g.draw(x,root);
   if(g.sim&&!S.win)app.append(simArea(x));
-  if(S.win){const r=$("div",{class:"row"});
-    if(x.mode==="ai")r.append($("button",{class:"go",onclick:()=>startAI(g,x.n,x.me,x.lv,x.opt)},"다시 하기"),$("button",{onclick:()=>go({scr:"aisetup",g,n:x.n,seat:x.me,lv:x.lv,opt:x.opt})},"설정 바꾸기"));
+  if(S.win){const r=$("div",{class:"row"});skillResult(x);
+    if(x.rank){app.append($("div",{class:"status skres"},x.rankMsg||""));r.append($("button",{class:"go",onclick:()=>{const s=skOf(g.id);startAI(g,x.n,g.sim?0:rnd(x.n),SK_AI[s.r-1],false,true)}},"다음 측정 대국"),$("button",{onclick:()=>go({scr:"skill",g})},"실력 보기"))}
+    else if(x.mode==="ai")r.append($("button",{class:"go",onclick:()=>startAI(g,x.n,x.me,x.lv,x.opt)},"다시 하기"),$("button",{onclick:()=>go({scr:"aisetup",g,n:x.n,seat:x.me,lv:x.lv,opt:x.opt})},"설정 바꾸기"));
     else if(ON.creator)r.append($("button",{class:"go",onclick:onlineStart},"같은 방에서 다시"));else r.append($("span",{class:"small mute"},"방장이 다시 시작하길 기다리는 중입니다."));
     app.append(r)}
   app.append($("details",{},$("summary",{},"규칙 보기"),rulesList(g)));

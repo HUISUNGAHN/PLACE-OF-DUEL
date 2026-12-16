@@ -36,6 +36,22 @@ input[type=text]{font:inherit;padding:7px 10px;border:2px solid var(--wood3);bor
 .tiles3 button{display:flex;flex-direction:column;align-items:center;gap:4px;padding:16px 6px;min-height:130px}
 .tiles3 .mk{display:flex;align-items:center;justify-content:center;width:52px;height:52px;border-radius:12px;background:var(--wood3);color:var(--cream);font-weight:800;font-size:1.25rem}
 .tiles3 .nm{font-weight:800;font-size:1.08rem}.tiles3 .mt{font-size:.78rem;opacity:.75}
+.tiles5{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin:14px 0}
+.tiles5 button{display:flex;flex-direction:column;align-items:center;gap:3px;padding:10px 2px;min-height:118px;word-break:keep-all;text-align:center}
+.tiles5 .mk{display:flex;align-items:center;justify-content:center;width:40px;height:40px;border-radius:10px;background:var(--wood3);color:var(--cream);font-weight:800;font-size:1rem}
+.tiles5 .nm{font-weight:800;font-size:clamp(.78rem,3vw,1rem)}.tiles5 .mt{font-size:.68rem;opacity:.75}
+.lessons{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:10px 0}
+.lessons button{display:flex;flex-direction:column;align-items:center;gap:4px;padding:12px 4px;min-height:96px;word-break:keep-all}
+.lessons .mk{display:flex;align-items:center;justify-content:center;width:34px;height:34px;border-radius:50%;background:var(--wood3);color:var(--cream);font-weight:800}
+.lessons .done .mk{background:var(--green)}.lessons .nm{font-weight:700;font-size:.9rem}
+.opts{display:flex;flex-direction:column;gap:6px;margin:8px 0}
+.opts button{text-align:left}.opts button.ok{background:#cfe9d2;border-color:var(--green);opacity:1}.opts button.no{background:#f6d0c8;border-color:var(--red);opacity:1}
+.fb{padding:8px 12px;border-radius:8px;border-left:5px solid var(--green);background:#eef7ee;margin:6px 0}.fb.bad{border-left-color:var(--red);background:#fbeceb}
+.skbig{text-align:center;font-size:2.6rem;font-weight:900;color:var(--wood3)}
+.skbar{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:3px;margin:8px 0}
+.skbar span{text-align:center;font-size:.75rem;padding:6px 0;border-radius:5px;background:#e5d2b0;color:#6b4f36}
+.skbar span.on{background:var(--wood3);color:var(--cream);font-weight:800}
+.skres{font-size:1.15rem}
 .panel{background:var(--cream);border:2px solid var(--wood3);border-radius:10px;padding:12px 14px;margin:10px 0}
 .lv{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
 .lv button{padding:8px 0;font-weight:800}
