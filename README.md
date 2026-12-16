@@ -22,7 +22,7 @@ https://huisungahn.github.io/place-of-war/
 
 ## 파일
 - `index.html` — 바로 열 수 있는 완성본(한 파일)
-- `src/` — 나눠 둔 원본: `head.html`(화면 꾸밈), `games.js`(14개 게임 규칙·AI 평가), `engine.js`(AI·온라인·화면), `lessons.js`(레슨·실력 측정), `numchal.js`(숫자 챌린지), `netroom.js`(실시간 방 연결), `qr.js`(QR코드)
+- `src/` — 나눠 둔 원본: `head.html`(화면 꾸밈), `games.js`(14개 게임 규칙·AI 평가), `engine.js`(AI·온라인·화면), `lessons.js`(레슨·실력 측정), `numchal.js`(숫자 챌린지), `netroom.js`(실시간 방 연결)
 
 빌드: `./build.sh` (src의 파일을 이어 붙여 index.html을 만듭니다)
 

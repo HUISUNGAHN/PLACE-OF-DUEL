@@ -55,7 +55,7 @@ const nameInput=()=>{const i=$("input",{type:"text",maxlength:"12",value:MYNAME,
 function homeView(){
   const cells=GAMES.map(g=>$("button",{"data-g":g.id,onclick:()=>go({scr:"game",g})},g.name));
   cells.push($("button",{"data-g":"numchal",class:"nc",onclick:()=>go({scr:"numchal"})},"숫자 챌린지"));
-  app.append($("h1",{},"전쟁의 자리"),$("div",{class:"home"},cells),$("div",{class:"row",style:"margin-top:18px"},$("button",{onclick:showQR},"▦ QR코드")))}
+  app.append($("h1",{},"전쟁의 자리"),$("div",{class:"home"},cells))}
 function gameView(){const g=V.g;
   const tile=(mk,nm,mt,f)=>$("button",{onclick:f},$("span",{class:"mk"},mk),$("span",{class:"nm"},nm),$("span",{class:"mt"},mt));
   app.append(back("홈",()=>go({scr:"home"})),$("h2",{},g.name),
