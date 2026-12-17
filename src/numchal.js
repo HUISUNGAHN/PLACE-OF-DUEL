@@ -270,7 +270,7 @@ function gameHTML() {
 
 /* ---------- 규칙 진행 로직 ---------- */
 function startGame() {
-  if (S.mode === 'ai') { S.n = 2; S.names = [S.myName.trim() || '나', 'AI · ' + LEVELS[S.level]]; }
+  if (S.mode === 'ai') { S.n = 2; S.names = [S.myName.trim() || '나', ({easy:'콩알',normal:'솔방울',hard:'대목장'})[S.level] + ' · ' + LEVELS[S.level]]; }
   S.scores = Array(S.n).fill(0); S.used = Array.from({length:S.n},()=>Array(MAXN+1).fill(false));
   S.alive = Array(S.n).fill(true); S.round = 1; S.final = null; S.last = null; S.me = 0; S.shift = S.mode === 'ai' ? Math.floor(Math.random() * 2) : 0; beginRound();
 }

@@ -555,6 +555,7 @@ status:()=>""});
 /* ================= 공용 진행 엔진 ================= */
 const GMAP=Object.fromEntries(GAMES.map(g=>[g.id,g]));
 const LEVELS=["1단계","2단계","3단계","4단계","5단계","6단계","7단계"];
+const AINAMES=[["콩알","콩떡","콩깍지"],["도토리","도롱이","도담이"],["솔방울","솔잎","솔바람"],["나무꾼","나이테","나무늘보"],["목수","목동","목련"],["장인","장군","장승"],["대목장","대들보","대장목"]];
 const LVDESC=["아무 수나 둡니다.","이길 수가 보이면 둡니다.","대충 좋은 수를 고릅니다.","좋은 수를 고릅니다.","가장 좋은 수를 고르고 바로 지는 수를 피합니다.","상대의 대답까지 한 수 더 내다봅니다.","상대의 대답을 넓게 따져 가장 강하게 둡니다."];
 const actorsOf=(g,S)=>g.sim?[...Array(S.n).keys()]:g.actors?g.actors(S):[S.turn];
 const simMoves=(g,S,p)=>g.opts(S,p).map(o=>o[1]);
@@ -626,14 +627,14 @@ function aiSetupView(){const v=V,g=v.g;
   p.append(nameInput());
   if(g.n.length>1)p.append($("div",{class:"row"},$("b",{},"인원"),g.n.map(n=>$("button",{class:v.n===n?"on":"",onclick:()=>{v.n=n;v.seat=Math.min(v.seat,n-1);render()}},n+"명"))),$("div",{class:"status small mute"},"나 1명 + AI "+(v.n-1)+"명"));
   if(!g.sim)p.append($("div",{class:"row"},$("b",{},"내 자리"),seatNames(g,v.n).map((s,i)=>$("button",{class:v.seat===i?"on":"",onclick:()=>{v.seat=i;render()}},s+(i===0?" (먼저)":"")))));
-  p.append($("b",{},"AI 난이도"),$("div",{class:"lv",role:"group","aria-label":"AI 난이도"},LEVELS.map((l,i)=>$("button",{class:v.lv===i?"on":"",title:LVDESC[i],onclick:()=>{v.lv=i;render()}},i+1))),$("div",{class:"status small"},LEVELS[v.lv]+": "+LVDESC[v.lv]));
+  p.append($("b",{},"AI 난이도"),$("div",{class:"lv",role:"group","aria-label":"AI 난이도"},LEVELS.map((l,i)=>$("button",{class:v.lv===i?"on":"",title:AINAMES[i][0]+" · "+LVDESC[i],onclick:()=>{v.lv=i;render()}},i+1))),$("div",{class:"status small"},LEVELS[v.lv]+" AI "+AINAMES[v.lv][0]+": "+LVDESC[v.lv]));
   if(g.opts){const box=$("input",{type:"checkbox"});box.checked=v.opt;box.onchange=()=>v.opt=box.checked;p.append($("label",{class:"row"},box,g.opts[0]))}
   p.append($("div",{class:"row"},$("button",{class:"go",onclick:()=>startAI(g,v.n,v.seat,v.lv,v.opt)},"대국 시작")));
   app.append(back(g.name,()=>go({scr:"game",g})),$("h2",{},g.name+" · AI 대국"),p,$("details",{},$("summary",{},"규칙 보기"),rulesList(g)))}
 
 /* ---------- 대국 ---------- */
 function startAI(g,n,seat,lv,opt,rank){stopMatch();
-  const names=Array.from({length:n},(_,i)=>i===seat?MYNAME:(n>2?"AI "+(i<seat?i+1:i):"AI")+" · "+(lv+1)+"단계");
+  const names=Array.from({length:n},(_,i)=>i===seat?MYNAME:AINAMES[lv][(i<seat?i:i-1)%3]+" · "+(lv+1)+"단계");
   X={g,mode:"ai",n,lv,opt,me:seat,names,S:makeState(g,n,opt,(Math.random()*2**31)|0,names),ui:{},ver:0,mv:-1,moves:[],rank:!!rank};
   V={scr:"match"};resetTimer();render();scrollTo(0,0);aiStep()}
 function resetTimer(){if(X)X.deadline=Date.now()+120000}
@@ -1246,7 +1247,7 @@ function gameHTML() {
 
 /* ---------- 규칙 진행 로직 ---------- */
 function startGame() {
-  if (S.mode === 'ai') { S.n = 2; S.names = [S.myName.trim() || '나', 'AI · ' + LEVELS[S.level]]; }
+  if (S.mode === 'ai') { S.n = 2; S.names = [S.myName.trim() || '나', ({easy:'콩알',normal:'솔방울',hard:'대목장'})[S.level] + ' · ' + LEVELS[S.level]]; }
   S.scores = Array(S.n).fill(0); S.used = Array.from({length:S.n},()=>Array(MAXN+1).fill(false));
   S.alive = Array(S.n).fill(true); S.round = 1; S.final = null; S.last = null; S.me = 0; S.shift = S.mode === 'ai' ? Math.floor(Math.random() * 2) : 0; beginRound();
 }
