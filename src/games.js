@@ -138,8 +138,13 @@ resolve(S,p){const nm=i=>S.nm[i],give=(i,k)=>{const t=Math.min(k,S.pool);S.sc[i]
   const eat=p.filter(v=>v).length,sp=p.length-eat;
   if(S.n===2){if(!eat){give(0,1);give(1,1)}else if(eat===1)give(p.indexOf(1),2)}
   else if(eat&&sp){if(eat===sp)p.forEach((_,i)=>give(i,1));else{const m=eat<sp?1:0;p.forEach((v,i)=>{if(v===m)give(i,Math.min(eat,sp)===1?2:1)})}}
+  S.last=p.slice();
   S.log="직전 결과 — "+p.map((v,i)=>nm(i)+": "+(v?"먹기":"나누기")).join(", ");
   if(!S.pool)WIN(S,best(S.sc,(a,b)=>a-b),nm)},
+aiPick(S,p,lv){const L=S.last;let e;
+  if(S.n===2){const o=1-p;e=!L?.45:L[o]?.7:.3;if(L&&L[p]&&!L[o])e=.45;if(S.pool<=4)e+=.15}
+  else{if(!L)e=.5;else{const ot=L.filter((v,i)=>i!==p),ea=ot.filter(v=>v).length,sp=ot.length-ea;e=ea<sp?.65:ea>sp?.35:.5}}
+  const k=lv/6*.8+.2;e=.5+(e-.5)*k;e=Math.max(.15,Math.min(.8,e));return Math.random()<e?1:0},
 eval:(S,p)=>S.sc[p]-maxOther(S,p,q=>S.sc[q]),
 draw(x,root){const S=x.S;root.append(scoreLine([...S.sc.map((v,i)=>S.nm[i]+": "+v),"남은 토큰 "+S.pool]),$("div",{class:"status"},S.log))},
 status:()=>""});

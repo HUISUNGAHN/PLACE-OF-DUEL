@@ -34,7 +34,7 @@ function aiMove(g,S,p,lv){
     if(lv===4&&outcome(s.T,p)===null)v=Math.max(v,s.v-2);
     if(v+Math.random()*.01>bestV){bestV=v;bestM=s.m}}
   return bestM}
-function aiPick(g,S,p,lv){const ms=simMoves(g,S,p);if(lv===0||ms.length===1)return ms[rnd(ms.length)];
+function aiPick(g,S,p,lv){if(g.aiPick)return g.aiPick(S,p,lv);const ms=simMoves(g,S,p);if(lv===0||ms.length===1)return ms[rnd(ms.length)];
   const N=[0,8,15,30,60,110,200][lv],noise=[0,3,2,1,.4,.1,0][lv];let bm=ms[0],bv=-Infinity;
   for(const m of ms){let t=0;for(let k=0;k<N;k++){const picks=[...Array(S.n).keys()].map(q=>{if(q===p)return m;const o=simMoves(g,S,q);return o[rnd(o.length)]});
       const T=clone(S);T.seed=(Math.random()*2**31)|0;g.resolve(T,picks);t+=Math.max(-50,Math.min(50,val(g,T,p)))}
