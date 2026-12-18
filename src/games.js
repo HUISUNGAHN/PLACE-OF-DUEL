@@ -100,17 +100,18 @@ function wallOk(S,w){if(S.walls.some(o=>o.r===w.r&&o.c===w.c||o.d===w.d&&(w.d===
 function wdist(S,q){const ds=[];for(const[r0,c0,v]of all(S.b)){if(v.o!==q)continue;const seen=new Set([r0+","+c0]);let fr=[[r0,c0]],d=0,got=99;
   while(fr.length&&got===99){const nx=[];for(const[r,c]of fr){if(GOAL[q](r,c)){got=d;break}for(const[a,b]of D8){const i=r+a,j=c+b;if(i<0||j<0||i>9||j>9||seen.has(i+","+j)||!open8(S,r,c,a,b))continue;seen.add(i+","+j);nx.push([i,j])}}fr=nx;d++}
   ds.push(got)}ds.sort((a,b)=>a-b);return ds.length<2?60:ds[0]+ds[1]}
+const wallPieceMoves=(S,p)=>stepMoves(S,p,(r,c,i,j,a,d)=>open8(S,r,c,a,d)&&!S.b[i][j]);
 function wallNext(S){const alive=[...Array(S.n).keys()].filter(p=>cnt(S.b,p)>=2);
   if(alive.length===1){WIN(S,[alive[0]],q=>CN[q]);return}
   for(let k=0;k<S.n;k++){S.turn=(S.turn+1)%S.n;if(alive.includes(S.turn))return}}
 G({id:"wall",name:"이동과 벽",n:[2,3,4],seats:n=>CN.slice(0,n),K:6,
-rules:["10×10 판, 한 팀이 말 3개(파랑, 초록, 노랑, 빨강).","상대 끝면에 말 2개가 도착하면 승리.","한 사람이 2칸짜리 벽을 가지고 상대의 길을 막을 수 있다. 출구를 다 막으면 안 된다.","팔방으로 1칸씩 이동. 대각선으로는 상대를 먹을 수 있다."],
-guess:["벽은 한 사람당 5개이며, 한 차례에 말 이동 또는 벽 놓기 중 하나를 합니다.","말이 2개 미만이 된 사람은 탈락합니다."],
+rules:["10×10 판, 한 팀이 말 3개(파랑, 초록, 노랑, 빨강).","상대 끝면에 말 2개가 도착하면 승리.","한 사람이 2칸짜리 벽을 가지고 상대의 길을 막을 수 있다. 출구를 다 막으면 안 된다.","팔방으로 1칸씩 빈칸으로 이동. 상대 말을 먹을 수는 없다."],
+guess:["벽은 한 사람당 5개이며, 한 차례에 말 이동 또는 벽 놓기 중 하나를 합니다.","다른 말이 있는 칸으로는 갈 수 없습니다. 둘 수가 없으면 차례를 넘깁니다."],
 init(n){const b=empty(10),st=[[[9,2],[9,4],[9,7]],[[0,2],[0,5],[0,7]],[[2,0],[4,0],[7,0]],[[2,9],[5,9],[7,9]]];for(let p=0;p<n;p++)st[p].forEach(([r,c])=>b[r][c]={o:p});return{b,walls:[],left:Array(n).fill(5),turn:0}},
-moves(S,p){const o=stepMoves(S,p,(r,c,i,j,a,d)=>{if(!open8(S,r,c,a,d))return false;const v=S.b[i][j];return !v||(v.o!==p&&a&&d)});
+moves(S,p){const o=wallPieceMoves(S,p);
   if(S.left[p]>0)for(const d of["h","v"])for(let r=0;r<9;r++)for(let c=0;c<9;c++)if(wallOk(S,{d,r,c}))o.push({w:{d,r,c}});
   o.push({pass:1});return o},
-aiMoves(S,p){const o=stepMoves(S,p,(r,c,i,j,a,d)=>{if(!open8(S,r,c,a,d))return false;const v=S.b[i][j];return !v||(v.o!==p&&a&&d)}),seen=new Set();
+aiMoves(S,p){const o=wallPieceMoves(S,p),seen=new Set();
   if(S.left[p]>0)for(const[r0,c0,v]of all(S.b)){if(v.o===p)continue;for(let r=Math.max(0,r0-2);r<=Math.min(8,r0+1);r++)for(let c=Math.max(0,c0-2);c<=Math.min(8,c0+1);c++)for(const d of["h","v"]){const k=d+r+c;if(seen.has(k))continue;seen.add(k);if(wallOk(S,{d,r,c}))o.push({w:{d,r,c}})}}
   o.push({pass:1});return o},
 apply(S,m,p){if(m.pass)return wallNext(S);
