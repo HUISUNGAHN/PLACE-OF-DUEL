@@ -99,13 +99,13 @@ function reach(S,p,r0,c0){const seen=new Set([r0+","+c0]),q=[[r0,c0]];while(q.le
 function wallOk(S,w){if(S.walls.some(o=>o.r===w.r&&o.c===w.c||o.d===w.d&&(w.d==="h"?o.r===w.r&&Math.abs(o.c-w.c)<2:o.c===w.c&&Math.abs(o.r-w.r)<2)))return false;const T={walls:[...S.walls,w]};return all(S.b).every(([r,c,v])=>reach(T,v.o,r,c))}
 function wdist(S,q){const ds=[];for(const[r0,c0,v]of all(S.b)){if(v.o!==q)continue;const seen=new Set([r0+","+c0]);let fr=[[r0,c0]],d=0,got=99;
   while(fr.length&&got===99){const nx=[];for(const[r,c]of fr){if(GOAL[q](r,c)){got=d;break}for(const[a,b]of D8){const i=r+a,j=c+b;if(i<0||j<0||i>9||j>9||seen.has(i+","+j)||!open8(S,r,c,a,b))continue;seen.add(i+","+j);nx.push([i,j])}}fr=nx;d++}
-  ds.push(got)}ds.sort((a,b)=>a-b);return ds.length<2?60:ds[0]+ds[1]}
+  ds.push(got)}ds.sort((a,b)=>a-b);return ds.length?ds[0]*2+(ds[1]??ds[0])*.15:60}
 const wallPieceMoves=(S,p)=>stepMoves(S,p,(r,c,i,j,a,d)=>open8(S,r,c,a,d)&&!S.b[i][j]);
 function wallNext(S){const alive=[...Array(S.n).keys()].filter(p=>cnt(S.b,p)>=2);
   if(alive.length===1){WIN(S,[alive[0]],q=>CN[q]);return}
   for(let k=0;k<S.n;k++){S.turn=(S.turn+1)%S.n;if(alive.includes(S.turn))return}}
 G({id:"wall",name:"이동과 벽",n:[2,3,4],seats:n=>CN.slice(0,n),K:6,
-rules:["10×10 판, 한 팀이 말 3개(파랑, 초록, 노랑, 빨강).","상대 끝면에 말 2개가 도착하면 승리.","한 사람이 2칸짜리 벽을 가지고 상대의 길을 막을 수 있다. 출구를 다 막으면 안 된다.","팔방으로 1칸씩 빈칸으로 이동. 상대 말을 먹을 수는 없다."],
+rules:["10×10 판, 한 팀이 말 3개(파랑, 초록, 노랑, 빨강).","상대 끝면에 말이 하나라도 도착하면 승리.","한 사람이 2칸짜리 벽을 가지고 상대의 길을 막을 수 있다. 출구를 다 막으면 안 된다.","팔방으로 1칸씩 빈칸으로 이동. 상대 말을 먹을 수는 없다."],
 guess:["벽은 한 사람당 5개이며, 한 차례에 말 이동 또는 벽 놓기 중 하나를 합니다.","다른 말이 있는 칸으로는 갈 수 없습니다. 둘 수가 없으면 차례를 넘깁니다."],
 init(n){const b=empty(10),st=[[[9,2],[9,4],[9,7]],[[0,2],[0,5],[0,7]],[[2,0],[4,0],[7,0]],[[2,9],[5,9],[7,9]]];for(let p=0;p<n;p++)st[p].forEach(([r,c])=>b[r][c]={o:p});return{b,walls:[],left:Array(n).fill(5),turn:0}},
 moves(S,p){const o=wallPieceMoves(S,p);
@@ -117,7 +117,7 @@ aiMoves(S,p){const o=wallPieceMoves(S,p),seen=new Set();
 apply(S,m,p){if(m.pass)return wallNext(S);
   if(m.w){S.walls.push({...m.w,p});S.left[p]--;return wallNext(S)}
   const[r,c]=m.t;S.b[r][c]=S.b[m.f[0]][m.f[1]];S.b[m.f[0]][m.f[1]]=null;
-  if(all(S.b).filter(([i,j,v])=>v.o===p&&GOAL[p](i,j)).length>=2)WIN(S,[p],q=>CN[q]);else wallNext(S)},
+  if(all(S.b).some(([i,j,v])=>v.o===p&&GOAL[p](i,j)))WIN(S,[p],q=>CN[q]);else wallNext(S)},
 eval:(S,p)=>maxOther(S,p,q=>-wdist(S,q))*-1-wdist(S,p)*1.15+cnt(S.b,p)*1.5+S.left[p]*.25,
 draw(x,root){const S=x.S,m=x.ui.mode;
   const g=pickBoard(x,10,10,(r,c)=>S.b[r][c]&&disc(COL[S.b[r][c].o]),null,m?(r,c)=>{const w={d:m,r:Math.min(r,8),c:Math.min(c,8)};

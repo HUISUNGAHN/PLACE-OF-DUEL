@@ -205,13 +205,13 @@ function reach(S,p,r0,c0){const seen=new Set([r0+","+c0]),q=[[r0,c0]];while(q.le
 function wallOk(S,w){if(S.walls.some(o=>o.r===w.r&&o.c===w.c||o.d===w.d&&(w.d==="h"?o.r===w.r&&Math.abs(o.c-w.c)<2:o.c===w.c&&Math.abs(o.r-w.r)<2)))return false;const T={walls:[...S.walls,w]};return all(S.b).every(([r,c,v])=>reach(T,v.o,r,c))}
 function wdist(S,q){const ds=[];for(const[r0,c0,v]of all(S.b)){if(v.o!==q)continue;const seen=new Set([r0+","+c0]);let fr=[[r0,c0]],d=0,got=99;
   while(fr.length&&got===99){const nx=[];for(const[r,c]of fr){if(GOAL[q](r,c)){got=d;break}for(const[a,b]of D8){const i=r+a,j=c+b;if(i<0||j<0||i>9||j>9||seen.has(i+","+j)||!open8(S,r,c,a,b))continue;seen.add(i+","+j);nx.push([i,j])}}fr=nx;d++}
-  ds.push(got)}ds.sort((a,b)=>a-b);return ds.length<2?60:ds[0]+ds[1]}
+  ds.push(got)}ds.sort((a,b)=>a-b);return ds.length?ds[0]*2+(ds[1]??ds[0])*.15:60}
 const wallPieceMoves=(S,p)=>stepMoves(S,p,(r,c,i,j,a,d)=>open8(S,r,c,a,d)&&!S.b[i][j]);
 function wallNext(S){const alive=[...Array(S.n).keys()].filter(p=>cnt(S.b,p)>=2);
   if(alive.length===1){WIN(S,[alive[0]],q=>CN[q]);return}
   for(let k=0;k<S.n;k++){S.turn=(S.turn+1)%S.n;if(alive.includes(S.turn))return}}
 G({id:"wall",name:"이동과 벽",n:[2,3,4],seats:n=>CN.slice(0,n),K:6,
-rules:["10×10 판, 한 팀이 말 3개(파랑, 초록, 노랑, 빨강).","상대 끝면에 말 2개가 도착하면 승리.","한 사람이 2칸짜리 벽을 가지고 상대의 길을 막을 수 있다. 출구를 다 막으면 안 된다.","팔방으로 1칸씩 빈칸으로 이동. 상대 말을 먹을 수는 없다."],
+rules:["10×10 판, 한 팀이 말 3개(파랑, 초록, 노랑, 빨강).","상대 끝면에 말이 하나라도 도착하면 승리.","한 사람이 2칸짜리 벽을 가지고 상대의 길을 막을 수 있다. 출구를 다 막으면 안 된다.","팔방으로 1칸씩 빈칸으로 이동. 상대 말을 먹을 수는 없다."],
 guess:["벽은 한 사람당 5개이며, 한 차례에 말 이동 또는 벽 놓기 중 하나를 합니다.","다른 말이 있는 칸으로는 갈 수 없습니다. 둘 수가 없으면 차례를 넘깁니다."],
 init(n){const b=empty(10),st=[[[9,2],[9,4],[9,7]],[[0,2],[0,5],[0,7]],[[2,0],[4,0],[7,0]],[[2,9],[5,9],[7,9]]];for(let p=0;p<n;p++)st[p].forEach(([r,c])=>b[r][c]={o:p});return{b,walls:[],left:Array(n).fill(5),turn:0}},
 moves(S,p){const o=wallPieceMoves(S,p);
@@ -223,7 +223,7 @@ aiMoves(S,p){const o=wallPieceMoves(S,p),seen=new Set();
 apply(S,m,p){if(m.pass)return wallNext(S);
   if(m.w){S.walls.push({...m.w,p});S.left[p]--;return wallNext(S)}
   const[r,c]=m.t;S.b[r][c]=S.b[m.f[0]][m.f[1]];S.b[m.f[0]][m.f[1]]=null;
-  if(all(S.b).filter(([i,j,v])=>v.o===p&&GOAL[p](i,j)).length>=2)WIN(S,[p],q=>CN[q]);else wallNext(S)},
+  if(all(S.b).some(([i,j,v])=>v.o===p&&GOAL[p](i,j)))WIN(S,[p],q=>CN[q]);else wallNext(S)},
 eval:(S,p)=>maxOther(S,p,q=>-wdist(S,q))*-1-wdist(S,p)*1.15+cnt(S.b,p)*1.5+S.left[p]*.25,
 draw(x,root){const S=x.S,m=x.ui.mode;
   const g=pickBoard(x,10,10,(r,c)=>S.b[r][c]&&disc(COL[S.b[r][c].o]),null,m?(r,c)=>{const w={d:m,r:Math.min(r,8),c:Math.min(c,8)};
@@ -826,7 +826,7 @@ block:[
 ["패배","살아 있는 말이 3개보다 적어지면 져요.","말이 2개 남으면?",["진다","계속한다","이긴다"],0],
 ["작전","말 몇 개만 골라 집중해서 보내는 게 빨라요.","좋은 작전은?",["모든 말을 조금씩","앞선 말 3개를 집중해서","말을 가만히 두기"],1]],
 wall:[
-["목표","내 말 2개를 반대쪽 끝면에 먼저 보내면 이겨요.","몇 개가 도착해야 이길까요?",["1개","2개","3개"],1],
+["목표","내 말 하나라도 반대쪽 끝면에 먼저 보내면 이겨요.","몇 개가 도착해야 이길까요?",["1개","2개","3개"],0],
 ["시작","한 사람이 말 3개를 가지고 2~4명이 해요.","한 사람의 말은 몇 개일까요?",["2개","3개","5개"],1],
 ["이동","말은 팔방으로 1칸씩 움직여요.","한 번에 몇 칸 움직일까요?",["1칸","2칸","끝까지"],0],
 ["먹기 없음","이 게임에는 먹기가 없어요. 말은 빈칸으로만 갈 수 있어요.","상대 말이 있는 칸으로 갈 수 있을까요?",["있다","없다","대각선이면 있다"],1],
@@ -834,7 +834,7 @@ wall:[
 ["한 차례","한 차례에 말 이동이나 벽 놓기 중 하나만 해요.","한 차례에 말도 움직이고 벽도 놓을 수 있을까요?",["있다","없다","벽이 2개면 있다"],1],
 ["막기 금지","벽으로 길을 막을 수는 있지만 출구를 완전히 막으면 안 돼요.","상대가 도착할 길을 완전히 막을 수 있을까요?",["있다","없다","한 번만"],1],
 ["막혔을 때","둘 곳이 없으면 차례를 넘길 수 있어요.","움직일 수도, 벽을 놓을 수도 없으면?",["차례를 넘긴다","진다","상대 말을 먹는다"],0],
-["작전","벽은 상대가 목표에 가까울 때 길을 돌게 만들 때 쓰면 좋아요.","벽은 언제 쓰면 좋을까요?",["처음에 다 쓴다","상대가 목표에 가까울 때","안 쓴다"],1]],
+["작전","말 하나만 도착해도 이기니, 벽은 상대가 목표에 가까울 때 길을 돌게 만들 때 쓰면 좋아요.","벽은 언제 쓰면 좋을까요?",["처음에 다 쓴다","상대가 목표에 가까울 때","안 쓴다"],1]],
 split:[
 ["고르기","매 판 '나누기'나 '먹기' 중 하나를 몰래 골라요.","무엇을 고를 수 있을까요?",["나누기·먹기","가위·바위","숫자"],0],
 ["둘 다 나누기","2명이 모두 나누기를 내면 1개씩 받아요.","둘 다 나누기면?",["1개씩","2개씩","아무도 못 받음"],0],
